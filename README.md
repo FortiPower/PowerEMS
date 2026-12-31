@@ -156,11 +156,19 @@ Get-EmsEndpointPolicy -Id 458
 ### Profile components
 
 ```powershell
-# List all malware profiles
+# List all malware profiles (returns local/chrome/imported arrays)
 (Get-EmsProfileComponent -ComponentType malware).data
 
-# Get details of a specific profile component
-Get-EmsProfileComponent -ComponentType firewall -Id 123
+# Get details of a specific profile component (includes full config in .data.json)
+(Get-EmsProfileComponent -ComponentType firewall -Id 196).data
+
+# View the firewall configuration
+(Get-EmsProfileComponent -ComponentType firewall -Id 196).data.json.firewall
+
+# Find a profile by name, then get its config
+$fw = (Get-EmsProfileComponent -ComponentType firewall).data.local
+$target = $fw | Where-Object { $_.name -eq 'Default' }
+(Get-EmsProfileComponent -ComponentType firewall -Id $target.id).data.json
 ```
 
 ### Endpoint export
