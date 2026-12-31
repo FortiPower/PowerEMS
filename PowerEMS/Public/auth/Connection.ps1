@@ -5,6 +5,7 @@
 #
 
 function Connect-Ems {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSScriptAnalyzer", "PSUseSingularNouns")]
 
     <#
       .SYNOPSIS
