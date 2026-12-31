@@ -199,7 +199,7 @@ function Start-EmsEndpointExport {
 
     #>
 
-    [Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessforStateChangingFunctions", "")]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Low')]
     Param(
         [Parameter(Mandatory = $false)]
         [ValidateSet('emsOnnet', 'emsOffnet', 'total', IgnoreCase = $false)]
