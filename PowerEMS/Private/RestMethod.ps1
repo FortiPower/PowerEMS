@@ -87,9 +87,15 @@ function Invoke-EMSRestMethod {
 
         # ── Invoke ────────────────────────────────────────────────────────
         $irParams = @{ Uri = $uri; Method = $method; Headers = $headers }
-        if ($body) {
-            $irParams.Body = $body | ConvertTo-Json -Depth 10 -Compress
+        if ($method -eq "post" -or $method -eq "put" -or $method -eq "patch") {
+            # Always send JSON content-type for write methods (Django CSRF requirement)
             $irParams.ContentType = "application/json"
+            if ($body) {
+                $irParams.Body = $body | ConvertTo-Json -Depth 10 -Compress
+            }
+            else {
+                $irParams.Body = "{}"
+            }
         }
         if ($sessionvariable) {
             $irParams.WebSession = $sessionvariable
