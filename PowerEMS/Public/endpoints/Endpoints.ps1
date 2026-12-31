@@ -290,16 +290,16 @@ function Get-EmsEndpointExportDownload {
         Download exported endpoint data
 
         .DESCRIPTION
-        Download the endpoint data export file.
-        Use -OutFile to save to a specific path; by default writes to the current directory.
+        Download the endpoint data export file (ZIP) and save it to disk.
+        Defaults to the current directory with the name ems_endpoints_export.zip.
 
         .EXAMPLE
         Get-EmsEndpointExportDownload
 
-        Download the latest export to the current directory
+        Download the export to the current directory
 
         .EXAMPLE
-        Get-EmsEndpointExportDownload -OutFile C:\Temp\endpoints.csv
+        Get-EmsEndpointExportDownload -OutFile C:\Temp\endpoints.zip
 
         Download the export to a specific file
 
@@ -318,40 +318,11 @@ function Get-EmsEndpointExportDownload {
 
     Process {
 
-        if ($null -eq $connection) {
-            if ($null -eq $DefaultEMSConnection) {
-                Throw "Not Connected. Connect to FortiClient EMS with Connect-Ems"
-            }
-            $connection = $DefaultEMSConnection
-        }
-
-        $Server = $connection.Server
-        $port = $connection.port
-        $headers = @{ "Ems-Call-Type" = "2" }
-        if ($connection.headers) {
-            foreach ($key in $connection.headers.Keys) {
-                $headers[$key] = $connection.headers[$key]
-            }
-        }
-        if ($connection.csrf) {
-            $headers["X-CSRFToken"] = $connection.csrf
-        }
-
-        $url = "https://${Server}:${port}/api/v1/endpoints/export/download"
-
         if (-not $OutFile) {
-            $OutFile = Join-Path (Get-Location) "ems_endpoints_export.csv"
+            $OutFile = Join-Path (Get-Location) "ems_endpoints_export.zip"
         }
 
-        try {
-            Invoke-WebRequest -Uri $url -Method GET -Headers $headers -OutFile $OutFile -WebSession $connection.websession @($connection.invokeParams)
-            Write-Verbose "Export saved to: $OutFile"
-            $OutFile
-        }
-        catch {
-            Show-EMSException $_
-            throw "Unable to download endpoint export"
-        }
+        Invoke-EMSRestMethod -method "get" -uri "/api/v1/endpoints/export/download" -OutFile $OutFile -connection $connection
     }
 
     End {

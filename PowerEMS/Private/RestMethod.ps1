@@ -30,6 +30,8 @@ function Invoke-EMSRestMethod {
         [Parameter(Mandatory = $false)]
         [psobject]$body,
         [Parameter(Mandatory = $false)]
+        [string]$OutFile,
+        [Parameter(Mandatory = $false)]
         [psobject]$connection
     )
 
@@ -91,6 +93,11 @@ function Invoke-EMSRestMethod {
         $irParams += $invokeParams
 
         try {
+            if ($OutFile) {
+                Invoke-WebRequest @irParams -OutFile $OutFile
+                Write-Verbose "Saved to: $OutFile"
+                return $OutFile
+            }
             $response = Invoke-RestMethod @irParams
         }
 
