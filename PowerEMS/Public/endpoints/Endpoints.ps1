@@ -171,6 +171,118 @@ function Get-EmsEndpointExport {
     }
 }
 
+function Start-EmsEndpointExport {
+
+    <#
+        .SYNOPSIS
+        Export list of endpoint data to a CSV file
+
+        .DESCRIPTION
+        Trigger an export of endpoint data to a CSV file on the EMS server.
+        Use Get-EmsEndpointExport to check the export status,
+        then Get-EmsEndpointExportDownload to retrieve the file.
+
+        .EXAMPLE
+        Start-EmsEndpointExport
+
+        Export all endpoint data (default sort by name ascending)
+
+        .EXAMPLE
+        Start-EmsEndpointExport -ConnectionState online -ClientOS Windows
+
+        Export online Windows endpoints
+
+        .EXAMPLE
+        Start-EmsEndpointExport -Status securityrisk -OrderBy device -OrderAsc
+
+        Export security risk endpoints sorted by device
+
+    #>
+
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessforStateChangingFunctions", "")]
+    Param(
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('emsOnnet', 'emsOffnet', 'total', IgnoreCase = $false)]
+        [string]$Activity,
+        [Parameter(Mandatory = $false)]
+        [int]$ClientId,
+        [Parameter(Mandatory = $false)]
+        [string]$ClientOS,
+        [Parameter(Mandatory = $false)]
+        [string[]]$ClientOSExact,
+        [Parameter(Mandatory = $false)]
+        [string]$ClientVersion,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('online', 'offlineLong', 'offlineNominal', 'offlineRecent', 'total', IgnoreCase = $false)]
+        [string]$ConnectionState,
+        [Parameter(Mandatory = $false)]
+        [int]$DeviceId,
+        [Parameter(Mandatory = $false)]
+        [string]$EventType,
+        [Parameter(Mandatory = $false)]
+        [int]$GroupId,
+        [Parameter(Mandatory = $false)]
+        [int]$DomainId,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('managed', 'unmanaged', 'total', IgnoreCase = $false)]
+        [string]$Management,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('notinstalled', 'unregistered', 'outofsync', 'securityrisk', 'quarantined', 'unverified', 'verification_unsupported', IgnoreCase = $false)]
+        [string]$Status,
+        [Parameter(Mandatory = $false)]
+        [string]$Query,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('all', 'device', 'user', IgnoreCase = $false)]
+        [string]$ViewType,
+        [Parameter(Mandatory = $false)]
+        [int]$UserId,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('device', 'name', 'deviceGroup', 'deviceOS', 'fctVersion', 'fctUid', 'fctSn', 'vendor', 'sn', 'deploymentName', 'eventAv', 'eventRs', 'eventAe', 'eventCs', 'eventRm', 'eventSb', 'eventFd', 'eventFw', 'eventVf', 'eventVuln', 'eventPua', 'eventWeb', 'eventFdc', 'eventSys', 'ipListName', 'policyName', 'profileName', 'user', 'address', 'tag', 'avVersion', 'edrVersion', 'fwVersion', 'vulnVersion', IgnoreCase = $false)]
+        [string]$OrderBy = 'name',
+        [Parameter(Mandatory = $false)]
+        [bool]$OrderAsc = $true,
+        [Parameter(Mandatory = $false)]
+        [psobject]$connection = $DefaultEMSConnection
+    )
+
+    Begin {
+    }
+
+    Process {
+
+        if ($PSCmdlet.ShouldProcess($connection.server, 'Create endpoint export')) {
+
+            $url = "/api/v1/endpoints/export/create"
+            $qparams = @{}
+
+            if ($PsBoundParameters.ContainsKey('Activity'))        { $qparams['activity'] = $Activity }
+            if ($PsBoundParameters.ContainsKey('ClientId'))        { $qparams['client_id'] = $ClientId }
+            if ($PsBoundParameters.ContainsKey('ClientOS'))        { $qparams['client_os'] = $ClientOS }
+            if ($PsBoundParameters.ContainsKey('ClientOSExact'))   { $qparams['client_os_exact'] = $ClientOSExact -join ',' }
+            if ($PsBoundParameters.ContainsKey('ClientVersion'))   { $qparams['client_version'] = $ClientVersion }
+            if ($PsBoundParameters.ContainsKey('ConnectionState')) { $qparams['connection'] = $ConnectionState }
+            if ($PsBoundParameters.ContainsKey('DeviceId'))        { $qparams['device_id'] = $DeviceId }
+            if ($PsBoundParameters.ContainsKey('EventType'))       { $qparams['event_type'] = $EventType }
+            if ($PsBoundParameters.ContainsKey('GroupId'))         { $qparams['group_id'] = $GroupId }
+            if ($PsBoundParameters.ContainsKey('DomainId'))        { $qparams['domain_id'] = $DomainId }
+            if ($PsBoundParameters.ContainsKey('Management'))      { $qparams['management'] = $Management }
+            if ($PsBoundParameters.ContainsKey('Status'))          { $qparams['status'] = $Status }
+            if ($PsBoundParameters.ContainsKey('Query'))           { $qparams['query'] = $Query }
+            if ($PsBoundParameters.ContainsKey('ViewType'))        { $qparams['view_type'] = $ViewType }
+            if ($PsBoundParameters.ContainsKey('UserId'))          { $qparams['user_id'] = $UserId }
+            $qparams['order_by'] = $OrderBy
+            $qparams['order_asc'] = "$OrderAsc".ToLower()
+
+            $url += "?" + (($qparams.GetEnumerator() | ForEach-Object { "$($_.Key)=$([uri]::EscapeDataString($($_.Value)))" }) -join '&')
+
+            Invoke-EMSRestMethod -method "post" -uri $url -connection $connection
+        }
+    }
+
+    End {
+    }
+}
+
 function Get-EmsEndpointExportDownload {
 
     <#
