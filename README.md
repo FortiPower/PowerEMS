@@ -45,7 +45,6 @@ Import-Module PowerEMS
 |---|---|
 | `Get-EmsAdmin` | List current EMS administrators |
 | `Get-EmsEndpoint` | Get list of endpoints (filter, search, paginate, sort) |
-| `Export-EmsEndpoint` | Export endpoint data (deprecated endpoint) |
 | `Get-EmsEndpointExport` | Get status of running endpoint exports |
 | `Get-EmsEndpointExportDownload` | Download the exported endpoint data file |
 | `Get-EmsWorkgroup` | Get list of workgroups (tree, custom, search) |
