@@ -80,23 +80,18 @@ function Invoke-EMSRestMethod {
         }
 
         # ── Invoke ────────────────────────────────────────────────────────
+        $irParams = @{ Uri = $uri; Method = $method; Headers = $headers }
+        if ($body) {
+            $irParams.Body = $body | ConvertTo-Json -Depth 10 -Compress
+            $irParams.ContentType = "application/json"
+        }
+        if ($sessionvariable) {
+            $irParams.WebSession = $sessionvariable
+        }
+        $irParams += $invokeParams
+
         try {
-            if ($connection.isCloud) {
-                if ($body) {
-                    $response = Invoke-RestMethod $uri -Method $method -Body ($body | ConvertTo-Json -Depth 10 -Compress) -ContentType "application/json" -Headers $headers @invokeParams
-                }
-                else {
-                    $response = Invoke-RestMethod $uri -Method $method -Headers $headers @invokeParams
-                }
-            }
-            else {
-                if ($body) {
-                    $response = Invoke-RestMethod $uri -Method $method -Body ($body | ConvertTo-Json -Depth 10 -Compress) -ContentType "application/json" -Headers $headers -WebSession $sessionvariable @invokeParams
-                }
-                else {
-                    $response = Invoke-RestMethod $uri -Method $method -Headers $headers -WebSession $sessionvariable @invokeParams
-                }
-            }
+            $response = Invoke-RestMethod @irParams
         }
 
         catch {

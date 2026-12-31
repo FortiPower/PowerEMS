@@ -50,8 +50,8 @@ Import-Module PowerEMS
 | `Get-EmsEndpointExportDownload` | Download the exported endpoint data file |
 | `Get-EmsWorkgroup` | Get list of workgroups (tree, custom, search) |
 | `Get-EmsSoftwareInventory` | Get software inventory of clients |
-| `Get-EmsSystemCapability` | Get system capabilities |
-| `Get-EmsSerialNumber` | Get system serial information |
+| `Get-EmsSystemCapability` | Get system capabilities (feature flags) |
+| `Get-EmsSerialNumber` | Get system serial number |
 | `Get-EmsPublicAddress` | Get EMS public address and port |
 | `Get-EmsSamlMetadata` | Get SAML Service Provider metadata |
 | `Get-EmsSamlSpDownload` | Export SAML Service Provider info file |

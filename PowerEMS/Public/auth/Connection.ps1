@@ -104,7 +104,7 @@ function Connect-Ems {
 
     Process {
 
-        $connection = @{server = ""; port = ""; websession = ""; headers = @{}; invokeParams = ""; site = ""; version = ""; csrf = ""; isCloud = $false; sessionId = ""; authHeader = ""}
+        $connection = @{server = ""; port = ""; websession = ""; headers = @{}; invokeParams = ""; site = ""; csrf = ""; isCloud = $false; sessionId = ""; authHeader = ""}
 
         $invokeParams = @{DisableKeepAlive = $false; UseBasicParsing = $true; SkipCertificateCheck = $SkipCertificateCheck; TimeoutSec = $Timeout}
 
@@ -142,7 +142,6 @@ function Connect-Ems {
 
             $connection.sessionId = $loginResponse.session_id
             $connection.authHeader = $loginResponse.session_id
-            $connection.version = ""
 
             Write-Verbose "FortiCloud login OK, session_id: $($loginResponse.session_id)"
 
@@ -193,7 +192,6 @@ function Connect-Ems {
             $connection.websession = $EMS
             $connection.port = $Port
             $connection.site = $Site
-            $connection.version = ""
 
             # Extract CSRF token from session cookies if present
             if ($EMS.Cookies) {
@@ -205,16 +203,7 @@ function Connect-Ems {
                 }
             }
 
-            # Fetch system version (best effort)
-            try {
-                $systemInfo = Invoke-EMSRestMethod -method "get" -uri "/api/v1/system/capabilities" -connection $connection
-                if ($systemInfo) {
-                    $connection.version = "$($systemInfo.vers)"
-                }
-            }
-            catch {
-                Write-Verbose "Could not retrieve EMS version: $_"
-            }
+
         }
 
         $connection.invokeParams = $invokeParams
