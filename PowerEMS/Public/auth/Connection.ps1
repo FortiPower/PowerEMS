@@ -181,7 +181,7 @@ function Connect-Ems {
             }
 
             try {
-                $irmResponse = Invoke-RestMethod $uri -Method POST -Body ($loginBody | ConvertTo-Json -Depth 10 -Compress) -ContentType "application/json" -Headers @{ "Ems-Call-Type" = "2" } -SessionVariable EMS @invokeParams
+                $null = Invoke-RestMethod $uri -Method POST -Body ($loginBody | ConvertTo-Json -Depth 10 -Compress) -ContentType "application/json" -Headers @{ "Ems-Call-Type" = "2" } -SessionVariable EMS @invokeParams
             }
             catch {
                 Show-EMSException $_
