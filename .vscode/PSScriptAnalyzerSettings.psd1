@@ -1,3 +1,5 @@
 @{
-    Severity = 'Warning'
+    ExcludeRules = @(
+        'PSUseToExportFieldsInManifest'
+    )
 }
