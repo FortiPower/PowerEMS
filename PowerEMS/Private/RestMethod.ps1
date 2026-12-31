@@ -79,6 +79,9 @@ function Invoke-EMSRestMethod {
             if ($connection.csrf) {
                 $headers["X-CSRFToken"] = $connection.csrf
             }
+            if ($method -eq "post" -or $method -eq "put" -or $method -eq "delete") {
+                $headers["Referer"] = "https://${Server}:${port}/"
+            }
             $sessionvariable = $connection.websession
         }
 
