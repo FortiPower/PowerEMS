@@ -6,6 +6,7 @@
 
 
 function Get-EmsSamlMetadata {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSScriptAnalyzer", "PSUseSingularNouns")]
 
     <#
         .SYNOPSIS
