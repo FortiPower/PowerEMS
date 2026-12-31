@@ -4,7 +4,8 @@ PowerShell module to manage **FortiClient EMS** (on-premises & cloud) via its RE
 
 ## Supported EMS versions
 
-- FortiClient EMS 7.4 (tested against 7.4.9 OpenAPI spec)
+- FortiClient EMS 7.x
+- FortiClient EMS 8.0.x
 
 ## Supported PowerShell versions
 
@@ -39,7 +40,7 @@ Import-Module PowerEMS
 | `Connect-Ems` | Connect to FortiClient EMS (on-prem or cloud) |
 | `Disconnect-Ems` | Disconnect from FortiClient EMS |
 
-### Read-only cmdlets (v1)
+### Data cmdlets
 
 | Command | Description |
 |---|---|
@@ -152,11 +153,6 @@ The module follows the same pattern as [PowerFAZ](https://github.com/FortiPower/
 - **`Public/`** — exported cmdlets, organized by resource area
 - Connection state is stored in a `$DefaultEMSConnection` global variable (like `$DefaultFAZConnection`)
 - Each cmdlet also accepts a `-connection` parameter to work with non-default sessions
-
-### v1 scope
-
-v1 is **read-only** (GET) plus the POST login and GET/POST logout for authentication.
-POST/PUT/PATCH/DELETE for resource management will be added in future versions.
 
 ## License
 
