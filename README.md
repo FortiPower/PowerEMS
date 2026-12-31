@@ -53,8 +53,6 @@ Import-Module PowerEMS
 | `Get-EmsSystemCapability` | Get system capabilities (feature flags) |
 | `Get-EmsSerialNumber` | Get system serial number |
 | `Get-EmsPublicAddress` | Get EMS public address and port |
-| `Get-EmsSamlMetadata` | Get SAML Service Provider metadata |
-| `Get-EmsSamlSpDownload` | Export SAML Service Provider info file |
 
 ## Examples
 
@@ -136,13 +134,6 @@ Get-EmsAdmin
 
 ```powershell
 Get-EmsSoftwareInventory
-```
-
-### SAML metadata
-
-```powershell
-Get-EmsSamlMetadata
-Get-EmsSamlMetadata -Site MySite -Prefix myprefix
 ```
 
 ### Disconnect
