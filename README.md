@@ -136,7 +136,44 @@ Get-EmsAdmin
 ### Software inventory
 
 ```powershell
-Get-EmsSoftwareInventory
+Get-EmsSoftwareInventory -UidList 'fctuid1','fctuid2'
+
+# Or from endpoints
+$uids = (Get-EmsEndpoint -Count 10).data | ForEach-Object { $_.uid }
+Get-EmsSoftwareInventory -UidList $uids
+```
+
+### Endpoint policies
+
+```powershell
+# List all policies
+(Get-EmsEndpointPolicy).data
+
+# Get details of a specific policy
+Get-EmsEndpointPolicy -Id 458
+```
+
+### Profile components
+
+```powershell
+# List all malware profiles
+(Get-EmsProfileComponent -ComponentType malware).data
+
+# Get details of a specific profile component
+Get-EmsProfileComponent -ComponentType firewall -Id 123
+```
+
+### Endpoint export
+
+```powershell
+# 1. Start the export
+Start-EmsEndpointExport -ConnectionState online -ClientOS Windows
+
+# 2. Check export status
+Get-EmsEndpointExport
+
+# 3. Download the result (ZIP)
+Get-EmsEndpointExportDownload -OutFile C:\Temp\endpoints.zip
 ```
 
 ### Disconnect
