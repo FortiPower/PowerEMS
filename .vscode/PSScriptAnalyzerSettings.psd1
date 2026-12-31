@@ -1,3 +1,3 @@
 @{
-    SeverityLevel = 'Warning'
+    Severity = 'Warning'
 }
