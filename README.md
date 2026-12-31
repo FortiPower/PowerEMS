@@ -191,6 +191,27 @@ The module follows the same pattern as [PowerFAZ](https://github.com/FortiPower/
 - Connection state is stored in a `$DefaultEMSConnection` global variable (like `$DefaultFAZConnection`)
 - Each cmdlet also accepts a `-connection` parameter to work with non-default sessions
 
+### API response format
+
+All EMS API responses follow the same structure:
+
+```
+result : @{retval=1; message='...'}
+data   : <actual data>
+```
+
+- `result.retval` — `1` = success, negative = error
+- `result.message` — status or error message
+- `data` — the actual payload (array of objects, single object, or string)
+
+The cmdlets return the full response object. Use `.data` to get the payload:
+
+```powershell
+(Get-EmsEndpoint -Count 10).data
+(Get-EmsEndpointPolicy).data | Where-Object { $_.name -eq 'ALG' }
+(Get-EmsProfileComponent -ComponentType malware).data
+```
+
 ## License
 
 Apache 2.0 — see [LICENSE](LICENSE).
