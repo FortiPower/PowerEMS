@@ -1,0 +1,20 @@
+# JSON OpenAPI specs (local reference, not part of the module)
+*.json
+
+# Visual Studio / Visual Studio Code
+.vs/
+*.user
+*.suo
+
+# PowerShell
+*.psd1.bak
+*.psm1.bak
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build artifacts
+out/
+pkg/

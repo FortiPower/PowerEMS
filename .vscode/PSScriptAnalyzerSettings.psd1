@@ -1,0 +1,3 @@
+@{
+    SeverityLevel = 'Warning'
+}

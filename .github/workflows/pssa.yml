@@ -1,0 +1,20 @@
+name: CI
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+jobs:
+  lint:
+    name: Run PSSA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@master
+      - name: lint
+        uses: alagoutte/github-action-psscriptanalyzer@master
+        with:
+          settingsPath: .vscode/PSScriptAnalyzerSettings.psd1
+          sendComment: false
+          failOnInfos: true
+          failOnErrors: true
+          failOnWarnings: true
