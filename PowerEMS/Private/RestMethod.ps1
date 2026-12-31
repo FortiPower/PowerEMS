@@ -47,33 +47,55 @@ function Invoke-EMSRestMethod {
 
         $Server = $connection.Server
         $port = $connection.port
-        $headers = $connection.headers
         $invokeParams = $connection.invokeParams
-        $sessionvariable = $connection.websession
 
-        if ($uri -notlike "http*") {
-            $uri = "https://${Server}:${port}${uri}"
-        }
-
-        #Add Ems-Call-Type header (required by all EMS API endpoints)
-        $headers = @{ "Ems-Call-Type" = "2" }
-        if ($connection.headers) {
-            foreach ($key in $connection.headers.Keys) {
-                $headers[$key] = $connection.headers[$key]
+        # ── Build URL and headers based on cloud vs on-prem ──────────────
+        if ($connection.isCloud) {
+            # FortiCloud: API path is prefixed with /fct/api/public/v1/ems_api
+            if ($uri -notlike "http*") {
+                $uri = "https://${Server}/fct/api/public/v1/ems_api${uri}"
             }
+            $headers = @{
+                "Authorization"                 = $connection.authHeader
+                "Ems-Api-Header-Content-Type"   = "application/json"
+                "Ems-Call-Type"                 = "2"
+            }
+            $sessionvariable = $null
+        }
+        else {
+            # On-prem: standard EMS API URL
+            if ($uri -notlike "http*") {
+                $uri = "https://${Server}:${port}${uri}"
+            }
+            $headers = @{ "Ems-Call-Type" = "2" }
+            if ($connection.headers) {
+                foreach ($key in $connection.headers.Keys) {
+                    $headers[$key] = $connection.headers[$key]
+                }
+            }
+            if ($connection.csrf) {
+                $headers["X-CSRFToken"] = $connection.csrf
+            }
+            $sessionvariable = $connection.websession
         }
 
-        #Add CSRF token cookie if available
-        if ($connection.csrf) {
-            $headers["X-CSRFToken"] = $connection.csrf
-        }
-
+        # ── Invoke ────────────────────────────────────────────────────────
         try {
-            if ($body) {
-                $response = Invoke-RestMethod $uri -Method $method -Body ($body | ConvertTo-Json -Depth 10 -Compress) -ContentType "application/json" -Headers $headers -WebSession $sessionvariable @invokeParams
+            if ($connection.isCloud) {
+                if ($body) {
+                    $response = Invoke-RestMethod $uri -Method $method -Body ($body | ConvertTo-Json -Depth 10 -Compress) -ContentType "application/json" -Headers $headers @invokeParams
+                }
+                else {
+                    $response = Invoke-RestMethod $uri -Method $method -Headers $headers @invokeParams
+                }
             }
             else {
-                $response = Invoke-RestMethod $uri -Method $method -Headers $headers -WebSession $sessionvariable @invokeParams
+                if ($body) {
+                    $response = Invoke-RestMethod $uri -Method $method -Body ($body | ConvertTo-Json -Depth 10 -Compress) -ContentType "application/json" -Headers $headers -WebSession $sessionvariable @invokeParams
+                }
+                else {
+                    $response = Invoke-RestMethod $uri -Method $method -Headers $headers -WebSession $sessionvariable @invokeParams
+                }
             }
         }
 
@@ -82,8 +104,8 @@ function Invoke-EMSRestMethod {
             throw "Unable to use FortiClient EMS API"
         }
 
-        #Update CSRF token if server sets a new one
-        if ($sessionvariable.Cookies) {
+        # ── Update CSRF token (on-prem only) ──────────────────────────────
+        if (-not $connection.isCloud -and $sessionvariable.Cookies) {
             $cookies = $sessionvariable.Cookies.GetCookies((New-Object System.Uri("https://${Server}:${port}")))
             foreach ($cookie in $cookies) {
                 if ($cookie.Name -eq "csrftoken" -or $cookie.Name -eq "XSRF-TOKEN") {
