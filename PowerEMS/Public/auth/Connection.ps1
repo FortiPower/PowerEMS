@@ -1,4 +1,4 @@
-#
+﻿#
 # Copyright 2026, Alexis La Goutte <alexis dot lagoutte at gmail dot com>
 #
 # SPDX-License-Identifier: Apache-2.0
