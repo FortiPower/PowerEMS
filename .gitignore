@@ -18,6 +18,3 @@ desktop.ini
 # Build artifacts
 out/
 pkg/
-
-# Export artifacts
-ems_endpoints_export.zip
