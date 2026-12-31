@@ -21,6 +21,7 @@ function Invoke-EMSRestMethod {
     #>
 
     [CmdletBinding(DefaultParameterSetName = "default")]
+    [OutputType([psobject], [string])]
     Param(
         [Parameter(Mandatory = $true, position = 1)]
         [String]$uri,
