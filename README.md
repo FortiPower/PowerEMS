@@ -48,6 +48,7 @@ Import-Module PowerEMS
 | `Start-EmsEndpointExport` | Trigger an endpoint data export to CSV |
 | `Get-EmsEndpointExport` | Get status of running endpoint exports |
 | `Get-EmsEndpointExportDownload` | Download the exported endpoint data file |
+| `Get-EmsEndpointPolicy` | Get list of endpoint policies |
 | `Get-EmsWorkgroup` | Get list of workgroups (tree, custom, search) |
 | `Get-EmsSoftwareInventory` | Get software inventory of clients |
 | `Get-EmsSystemCapability` | Get system capabilities (feature flags) |
